@@ -19,8 +19,6 @@
 
 <img src="docs/video/promo.webp" width="800" alt="typemore 宣传片：打字、滑动、展开分体、拇指弧度、触摸板、剪贴板、翻译和配色">
 
-<sub>宣传片（无声） · <a href="docs/video/promo.mp4?raw=true">下载有声版</a>（1 分钟，7 MB）</sub>
-
 </div>
 
 ## 特点
