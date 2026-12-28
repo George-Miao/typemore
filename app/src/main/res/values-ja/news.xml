@@ -3,6 +3,17 @@
 <resources>
     <string name="news">新機能</string>
     <string name="news_title">%1$s に更新しました</string>
+    <!-- 0.2.5 -->
+    <string name="news_syllable">ピンインをタップして、その音節だけ打ち直す</string>
+    <string name="news_syllable_sub">候補の上の小さな文字がピンインです。直したい音節をタップします</string>
+    <string name="news_backup">バックアップと復元</string>
+    <string name="news_backup_sub">設定、配列、配色を 1 つのファイルに書き出せます。辞書も一緒に移せます</string>
+    <string name="news_forms">キーボードごとに配列を選ぶ</string>
+    <string name="news_forms_sub">ピンイン、9 キー、注音、英語、日本語で別々の配列を使えます</string>
+    <string name="news_key">内蔵の配列のキーも直接編集</string>
+    <string name="news_key_sub">「キーボードの調整」でキーをタップし、「このキーを編集」を選びます</string>
+    <string name="news_hold">Enter の長押しで送信</string>
+    <string name="news_hold_sub">上にスライドしたときと同じです。絵文字は開かなくなりました</string>
     <!-- 0.2.4 -->
     <string name="news_tools">ツールバーのボタンを選べます</string>
     <string name="news_tools_sub">上部のボタンを長押しすると、追加・削除・並べ替えができます</string>
