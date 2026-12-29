@@ -23,6 +23,7 @@ import android.view.inputmethod.InlineSuggestionsRequest
 import android.view.inputmethod.InlineSuggestionsResponse
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
+import dev.typemore.ime.Crash
 import dev.typemore.ime.Form
 import dev.typemore.ime.Lang
 import dev.typemore.ime.Mode
@@ -114,9 +115,11 @@ class TypemoreService : InputMethodService(), KeyboardView.Host, StripView.Host,
         super.onStartInputView(info, restarting); visible = true; val f = Field(currentInputConnection, info).also { field = it }
         if (Layouts.version != layoutVersion) layoutVersion = Layouts.version
         if (!restarting) { page = if (f.numeric) Page.NUM else Page.MAIN; stage?.closePanel(); if (translating) translate(false) }
-        visit(f, info.packageName, restarting); val l = if (f.latin && lang != Lang.EN) Lang.EN else lang; debug(); posture = Posture.of(resources.configuration); ctl.begin(f, l, posture, restarting); attend(); shownLang = l; arrange(false); enterKey(f); if (adjustNext) { adjustNext = false; ui.post { adjust() } }; stage?.keyboard?.canGlide = f.compose; stage?.hushed = locked(); sense(); floatAsked(); beside()?.opened(); if (!restarting) { late = false; store.catchUp(); offer(); again(f) }
+        visit(f, info.packageName, restarting); val l = if (f.latin && lang != Lang.EN) Lang.EN else lang; debug(); posture = Posture.of(resources.configuration); ctl.begin(f, l, posture, restarting); attend(); shownLang = l; arrange(false); enterKey(f); if (adjustNext) { adjustNext = false; ui.post { adjust() } }; stage?.keyboard?.canGlide = f.compose; stage?.hushed = locked(); sense(); floatAsked(); beside()?.opened(); if (!restarting) { late = false; store.catchUp(); offer(); crashed(); again(f) }
     }
     private var shownLang = 0
+    /** Says so once if the app crashed. It gives way as soon as something is typed; the settings ask again. */
+    private fun crashed() { if (!Crash.due || locked()) return; val s = stage?.strip ?: return; if (s.prompting || stage?.adjust != null) return; Crash.told(); s.prompt(StripView.Prompt(R.drawable.ic_info, str(S.crash_strip), null, listOf(str(S.crash_look) to { openSettings("debug", "crash") }))) }
     // Some apps have keys of their own and keep their own language, see [Apps]. The one that all the others share waits meanwhile.
     private var home: String? = null; private var rule: Apps.Rule? = null; private var common = 0
     private fun visit(f: Field, app: String?, again: Boolean) {
@@ -138,7 +141,7 @@ class TypemoreService : InputMethodService(), KeyboardView.Host, StripView.Host,
     }
     private fun coded(c: Char) = when (c) { in 'a'..'z' -> KeyEvent.KEYCODE_A + (c - 'a'); in 'A'..'Z' -> KeyEvent.KEYCODE_A + (c - 'A'); in '0'..'9' -> KeyEvent.KEYCODE_0 + (c - '0'); '/' -> KeyEvent.KEYCODE_SLASH; '-' -> KeyEvent.KEYCODE_MINUS; '\\' -> KeyEvent.KEYCODE_BACKSLASH; '[' -> KeyEvent.KEYCODE_LEFT_BRACKET; ']' -> KeyEvent.KEYCODE_RIGHT_BRACKET
         ',' -> KeyEvent.KEYCODE_COMMA; '.' -> KeyEvent.KEYCODE_PERIOD; ';' -> KeyEvent.KEYCODE_SEMICOLON; '\'' -> KeyEvent.KEYCODE_APOSTROPHE; '`' -> KeyEvent.KEYCODE_GRAVE; '=' -> KeyEvent.KEYCODE_EQUALS; else -> 0 }
-    private fun debug() { val k = stage?.keyboard ?: return; if (Prefs.debug) { Diary.init(this); if (k.times == null) k.times = IntArray(KeyboardView.POINTS) } else k.times = null }
+    private fun debug() { if (Prefs.debug) Diary.init(this) }
     override fun onStartInput(info: EditorInfo, restarting: Boolean) { super.onStartInput(info, restarting); if (!restarting) fill(emptyList(), emptyList()); if (info.packageName != asked?.packageName) away = true }
     override fun onUnbindInput() { super.onUnbindInput(); away = true }
     override fun onFinishInputView(finishing: Boolean) { super.onFinishInputView(finishing); visible = false; stage?.run { if (finishing) pad?.cancel() else dropPad() }; retract.run(); settled.run(); flight?.drop(); drop(); fill(emptyList(), emptyList()); adjusted(); stage?.dismiss(); heard = ""; if (translating) translate(false); ctl.end(); hands.set(false, false); stage?.run { keyboard.cancelTouches(); keyboard.touches.save(); overlay.reset(); (widget(K.PAD_CLIP) as? ClipPanel)?.closed(); (widget(K.PAD_TOUCH) as? Pad)?.cancel(); if (panel === clips) clips?.closed(); closePanel() } }
@@ -263,7 +266,7 @@ class TypemoreService : InputMethodService(), KeyboardView.Host, StripView.Host,
     override fun onCursor(dx: Int) = ctl.moveCursor(dx).let {}
     override fun onDeleteDrag(chars: Int, done: Boolean) { ctl.deleteDrag(chars, done) }
     override fun onSide(index: Int) { ctl.syllable(index) }
-    override fun onGlide(path: FloatArray, points: Int, done: Boolean) { val k = stage?.keyboard; ctl.glide(path.copyOf(points * 2), points, done, k != null && k.shift != 0, if (done) k?.times?.copyOf(points) else null, k?.touches?.lean()); if (done && k?.shift == 1) k.shift = 0 }
+    override fun onGlide(path: FloatArray, points: Int, done: Boolean) { val k = stage?.keyboard; ctl.glide(path.copyOf(points * 2), points, done, k != null && k.shift != 0, k?.times?.copyOf(points), k?.touches?.lean()); if (done && k?.shift == 1) k.shift = 0 }
 
     // ---------------------------------------------------------------- results (called on the engine thread)
 
@@ -289,7 +292,10 @@ class TypemoreService : InputMethodService(), KeyboardView.Host, StripView.Host,
     override fun cursorMoved() { ui.post(::collapse) }
     @Deprecated("Deprecated in Java") override fun onViewClicked(focusChanged: Boolean) { @Suppress("DEPRECATION") super.onViewClicked(focusChanged); collapse() }
     override fun onShowInputRequested(flags: Int, configChange: Boolean): Boolean { collapse(); return super.onShowInputRequested(flags, configChange) }
-    override fun onCandHold(i: Int, text: String) { stage?.strip?.prompt(StripView.Prompt(R.drawable.ic_delete, str(S.forget_word, text), null, listOf(str(S.remove) to { ctl.forget(i) }))) }
+    /** A candidate can be divided, to keep what is right of it; or, like one that cannot, not be recommended any more. */
+    override fun onCandHold(i: Int, text: String) { val was = latest; ctl.pieces(i) { v -> ui.post { if (latest === was) { if (v.size > 1 && v.joinToString("") == text) stage?.strip?.divide(i, text, v) else onForget(i, text) } } } }
+    override fun onKeep(i: Int, n: Int) { ctl.keep(i, n); collapse() }
+    override fun onForget(i: Int, text: String) { stage?.strip?.prompt(StripView.Prompt(R.drawable.ic_delete, str(S.forget_word, text), null, listOf(str(S.remove) to { ctl.forget(i) }))) }
     override fun onExpand() { val s = stage ?: return; if (s.panel === cands && cands != null) { closePanel(); return }; val snap = latest ?: return
         val p = cands ?: CandPanel(this, theme, { from -> ctl.page(from, 120) { a -> ui.post { cands?.add(from, a) } } }, ::onPick, ::onCandHold, ::onSide).also { cands = it }; p.restyle(theme); listing = true; ctl.firsts(true); p.firsts(snap.side, snap.picked, Lang.han(snap.lang) && snap.composing); show(p); arrange(false); p.set(snap.total, true); s.strip.expanded = true }
     override fun onTool(t: StripView.Tool) { val s = stage ?: return; settled.run()

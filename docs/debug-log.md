@@ -31,13 +31,14 @@
 | `glide` | 滑完一笔 | `xy` 轨迹，`ms` 到达每个点的时间，`caps`，`ok` 认出来没有，`us` 引擎用时（微秒） |
 | `show` | 候选栏变了 | `lang`，`typed` 拼写，`total` 候选总数，`top` 前 10 个，`at` 选中了第几个，`fix` 按空格会更正 |
 | `pick` | 点了候选词 | `i`，从 0 数 |
+| `keep` | 长按候选词，只留前半段 | `i` 第几个候选，`n` 留下几块 |
 | `commit` | 文字进了输入框 | `s` |
 | `space` `enter` `delete` `undo` `syllable` `point` `forget` `lang` | 按了这些键 | `delete` 的 `held` 是按住时连续删除的次数，点一下是 0 |
 | `paste` | 粘贴 | `n` 字数 |
 | `moved` | 光标被移到别处 | |
 | `end` | 离开输入框 | |
 
-- 坐标以一个键的宽和高为单位，分体键盘中间的空隙不算，和引擎收到的一样。`glide` 的 `xy` 可以原样交给 `Session::glide`，键的位置用最近一个 `board` 的 `xy`。
+- 坐标以一个键的宽和高为单位，分体键盘中间的空隙不算，和引擎收到的一样。`glide` 的 `xy` 和 `ms` 可以原样交给 `Session::glide_timed`（没有 `ms` 结果会不同），键的位置用最近一个 `board` 的 `xy`。
 - `glide` 只记滑完的一笔，途中的临时结果不记。它前面的 `commit` 可能是这一笔开始时上屏的词。
 - `show` 和上一次相同就不再记。
 - 每个文件开头会重复一次 `start`、`field` 和 `board`，所以这几行的时间可能比后面的早很多。

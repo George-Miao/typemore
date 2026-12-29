@@ -16,6 +16,7 @@ import dev.typemore.ime.layout.K
 import dev.typemore.ime.settings.SettingsScreen
 import dev.typemore.ime.ui.TouchModel
 import dev.typemore.ime.ui.dp
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -61,11 +62,20 @@ class TouchTest {
         val h = Harness(); fun off(w: String) { h.swipe(w.map { h.at(h.cell(it.toString()), .25f, .2f) }) }
         fun marks(): TouchModel.Marks { h.settle(); h.model.save(); return TouchModel.read("op~") }
         off("women"); assertTrue("not chosen yet", marks().empty); h.type(" "); assertEquals("我们", h.text); var m = marks(); assertEquals(listOf(1, 1, 1, 1, 1), "women".map { m.n[it - 'a'] }); val x = "women".map { m.o[(it - 'a') * 2] }.average(); val y = "women".map { m.o[(it - 'a') * 2 + 1] }.average(); assertTrue("$x $y", x in .12..0.35 && y in .08..0.3); assertTrue("taps are another matter", (0 until 26).all { TouchModel.read("op").o[it * 2] == 0f })
+        // How it was drawn, too: one stroke, four ways between letters and the time they took. It survives being stored, and nonsense does not.
+        assertEquals(1f, m.moves[0], 0f); assertEquals(4f, m.moves[5], 0f); assertTrue("${m.moves.toList()}", m.moves[6] / m.moves[5] in 1f..8f); assertArrayEquals(m.moves, h.model.lean().copyOfRange(78, 78 + TouchModel.MOVES), 1e-3f); assertEquals(m.toString(), TouchModel.Marks(m.toString(), .35f).toString()); assertEquals(0f, TouchModel.Marks(";;;1,NaN,1,1,1,1,1").moves.sum(), 0f)
         // Taken back at once: that was not it.
         off("women"); h.type(" "); h.settle(); h.del(); m = marks(); assertEquals(1, m.n['w' - 'a']); val a = h.model.lean(); assertSame(a, h.model.lean()); assertEquals(m.o[('w' - 'a') * 2], a[('w' - 'a') * 2], 1e-3f); assertEquals(1f, a[52 + ('w' - 'a')], 0f)
         Prefs.adapt = false; assertTrue(h.model.lean().all { it == 0f }); Prefs.adapt = true; h.model.forget(); assertTrue(h.model.lean().all { it == 0f }); h.close()
         val s = Settings("touch"); s.shot("touch_strokes"); assertTrue(s.says().toString(), s.says().any { "滑行输入" in it }); s.end()
         val p = Harness(InputType.TYPE_CLASS_TEXT, android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING); p.glide("women"); p.type(" "); p.settle(); assertTrue(p.model.lean().all { it == 0f }); p.close() }
+    /** Every way to hold the phone has its own strokes, and the engine hears of the others and whose hand they are of. */
+    @Test fun hands() {
+        assertEquals(listOf(0, 1, 1, 0, 0, 2, 2, 2, 2), listOf("opl" to "opl", "opl" to "opr", "opr" to "ipl", "opr" to "olr", "ips" to "opb", "op" to "opr", "ops" to "opl", "opl" to "ip", "op" to "ip").map { TouchModel.whose(it.first, it.second) }); val one = 78 + TouchModel.MOVES
+        val h = Harness(); h.glide("women"); h.type(" "); h.settle(); assertEquals(one, h.model.lean().size); val own = h.model.lean()
+        h.model.use("opl"); var a = h.model.lean(); assertEquals(one * 2 + 1, a.size); assertTrue(a.take(one).all { it == 0f }); assertEquals(2f, a[one], 0f); assertArrayEquals(own, a.copyOfRange(one + 1, a.size), 2e-3f); assertSame(a, h.model.lean())
+        h.model.slid(FloatArray(TouchModel.MOVES + 3) { if (it == 0) 1f else if (it > TouchModel.MOVES) .2f else 0f }); h.model.use("opr"); a = h.model.lean(); assertEquals(one * 3 + 2, a.size); assertEquals(setOf(1f, 2f), setOf(a[one], a[one * 2 + 1])); assertTrue("not what this hand did", a.take(one).all { it == 0f })
+        h.model.forget(); assertEquals(one, h.model.lean().size); h.close() }
     @Test fun passwords() { for (t in listOf(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_CLASS_TEXT)) { val h = Harness(t); h.type("qwer"); h.del(); h.type("t"); h.close(); assertEquals(t == InputType.TYPE_CLASS_TEXT, TouchModel.known().isNotEmpty()); assertEquals(t == InputType.TYPE_CLASS_TEXT, Habits.over(1).keys > 0); assertEquals(t == InputType.TYPE_CLASS_TEXT, TouchModel.slips().isNotEmpty()) } }
 
     @Test fun habits() { val h = Harness(); h.type("nihao "); h.type("shijie"); h.settle(); h.ctl.select(1); h.settle(); h.type("a"); h.del(); h.close(); val d = Habits.over(7); assertEquals(12, d.keys); assertEquals(1, d.back); assertEquals(2, d.picks); assertEquals(1, d.first); assertEquals(0, Habits.over(7, 7).keys)

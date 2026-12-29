@@ -51,13 +51,16 @@ class Engine(private val ctx: Context) {
     fun key(c: Int, near: Long) = Native.key(h, c, near)
     /** The centres of a to z in key units, [high]: how much higher than wide such a unit is. */
     fun keys(xy: FloatArray, high: Float) { centres = xy; this.high = high; Native.keys(h, xy, high) }
-    fun glide(xy: FloatArray, n: Int, caps: Boolean): Boolean { drew = true; return Native.glide(h, xy, n, caps) }
+    fun glide(xy: FloatArray, ms: IntArray?, n: Int, caps: Boolean): Boolean { drew = true; return Native.glide(h, xy, ms, n, caps) }
     private var lean: FloatArray? = null; private var drew = false
     /** How the user slides, see [dev.typemore.ime.ui.TouchModel.lean]. The same array says the same. */
     fun habit(v: FloatArray) { if (v !== lean) { lean = v; Native.habit(h, v) } }
     /** Hears where the letters of strokes were drawn once their words are written. */ var traced: ((FloatArray) -> Unit)? = null
     fun backspace() = Native.op(h, 0, 0)
     fun select(i: Int) = Native.op(h, 1, i)
+    /** The parts of candidate [i], mostly characters, or none if it cannot be divided; and the first [n] of them are right, the rest is still open. */
+    fun pieces(i: Int): List<String> = Native.pieces(h, i).let { if (it.isEmpty()) emptyList() else it.split('\n') }
+    fun keep(i: Int, n: Int) = Native.op(h, 17, i shl 8 or n)
     fun raw() = Native.op(h, 2, 0)
     fun reset() = Native.op(h, 3, 0)
     fun other() = Native.op(h, 4, 0)

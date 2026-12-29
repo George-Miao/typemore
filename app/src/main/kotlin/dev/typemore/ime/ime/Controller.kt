@@ -243,6 +243,9 @@ class Controller(private val ctx: Context, private val out: Out) {
         if (field == null) return@post; log?.add("pick") { put("i", i) }; hl = -1; val en = engine.lang == Lang.EN; val typing = engine.composing; if (typing) picked(i); engine.select(i)
         if (en) { batch { if (!typing && before(1).let { it.isNotEmpty() && !it[0].isWhitespace() }) commit(" "); flushCommitOnly(); commit(" ") }; autoSpace = true; publish(); caps() } else flush()
     }
+    fun pieces(i: Int, done: (List<String>) -> Unit) = handler.post { done(if (Lang.han(engine.lang) && engine.composing) engine.pieces(i) else emptyList()) }
+    /** Of candidate [i] only the first [n] pieces are right. */
+    fun keep(i: Int, n: Int) = handler.post { if (field == null) return@post; log?.add("keep") { put("i", i); put("n", n) }; engine.keep(i, n); flush() }
     fun forget(i: Int) = handler.post { log?.add("forget") { put("i", i) }; engine.forget(i); publish(); engine.saveSoon() }
     /** The user pointed at a piece of what is being composed. */
     fun point(i: Int) = handler.post { if (!engine.composing) return@post; log?.add("point") { put("i", i) }; engine.point(i); flush() }
@@ -638,7 +641,7 @@ class Controller(private val ctx: Context, private val out: Out) {
     // ---------------------------------------------------------------- gliding
 
     /** Partial strokes are dropped while one is still being decoded; the final one never is. */
-    fun glide(path: FloatArray, n: Int, done: Boolean, caps: Boolean, /** When each point was reached, in ms from the first, if somebody wants to know. */ times: IntArray? = null, /** How the user slides. */ lean: FloatArray? = null) {
+    fun glide(path: FloatArray, n: Int, done: Boolean, caps: Boolean, /** When each point was reached, in ms from the first. */ times: IntArray? = null, /** How the user slides. */ lean: FloatArray? = null) {
         if (!done && !gliding.compareAndSet(false, true)) return
         handler.post {
             if (!done) gliding.set(false)
@@ -646,7 +649,7 @@ class Controller(private val ctx: Context, private val out: Out) {
             if (!stroke) { stroke = true; lift = false; fix = null; if (hl >= 0) takeHighlighted()
                 if (engine.lang == Lang.EN) batch { val next = engine.composing || !autoSpace && before(1).let { it.isNotEmpty() && (it[0].isLetterOrDigit() || it[0] in ",.!?;:)") }; if (engine.composing) finishWord(); if (next) commit(" "); autoSpace = false
                     lift = next && tr == null && f.words && Prefs.autocap } }
-            val t0 = System.nanoTime(); val up = caps || lift; lean?.let(engine::habit); val ok = engine.glide(path, n, up); if (done) log?.glide(path, n, times, up, ok, (System.nanoTime() - t0) / 1000); if (done) { engine.endStroke(); stroke = false }
+            val t0 = System.nanoTime(); val up = caps || lift; lean?.let(engine::habit); val ok = engine.glide(path, times, n, up); if (done) log?.glide(path, n, times, up, ok, (System.nanoTime() - t0) / 1000); if (done) { engine.endStroke(); stroke = false }
             if (ok || done) flush()
         }
     }
