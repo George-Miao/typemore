@@ -20,6 +20,8 @@ internal object Native {
     @JvmStatic external fun habit(h: Long, v: FloatArray)
     /** What the strokes of words that were chosen showed of it since the last call: [dev.typemore.ime.ui.TouchModel.MOVES] numbers, then letter, right, down, and so on. */
     @JvmStatic external fun traced(h: Long): FloatArray?
+    /** Since the last call: how often each of the nine pairs of fuzzy pinyin mattered in what was chosen, how often the wrong sound was typed, and how many syllables there were. Null if there were none. */
+    @JvmStatic external fun sounds(h: Long): IntArray?
     @JvmStatic external fun op(h: Long, op: Int, arg: Int): Boolean
     /** What candidate [i] can be divided into, one a line. */
     @JvmStatic external fun pieces(h: Long, i: Int): String
@@ -27,7 +29,7 @@ internal object Native {
     @JvmStatic external fun context(h: Long, word: String?)
     @JvmStatic external fun reverted(h: Long, word: String)
     @JvmStatic external fun destroy(h: Long)
-    /** Word lists. These only touch files: any thread. [dicts] are the paths of zh, moe, ja and en, one a line. */
+    /** Word lists. These only touch files: any thread. [dicts] are the paths of zh, moe, ja, en, hant and jp, one a line. */
     @JvmStatic external fun importBook(dir: String, dicts: String, file: String, name: String): String
     @JvmStatic external fun prepareBooks(dir: String, dicts: String)
     @JvmStatic external fun books(dir: String): String
@@ -37,6 +39,8 @@ internal object Native {
     @JvmStatic external fun relearn(dir: String, kind: String, words: String, how: Int): String
     /** For what somebody suggests to add, see the engine. */
     @JvmStatic external fun checkWords(dicts: String, rows: String): String
+    /** The same for something Japanese: how it is written, its Chinese names, its Latin letters. */
+    @JvmStatic external fun checkNames(dicts: String, rows: String): String
     @JvmStatic external fun makeBook(dir: String, dicts: String, format: String, title: String, words: String): String
     @JvmStatic external fun shipped(dicts: String, words: String): String
     @JvmStatic external fun teach(dir: String, words: String): Boolean

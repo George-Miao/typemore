@@ -97,7 +97,7 @@
     <string name="page_plan">提案</string>
     <string name="page_done">適用した変更</string>
     <string name="tune_language">日本語</string>
-    <string name="tune_sub">言語モデルが入力の傾向を見て変更を提案し、採用するかは 1 件ずつ選べます</string>
+    <string name="tune_sub">入力の傾向をもとに大規模言語モデルが変更を提案します。決めるのはあなたです。</string>
     <string name="tune_more_hint">例：料理と写真のことをよく書く</string>
     <string name="tune_model">モデル</string>
     <string name="tune_level">考える深さ</string>
@@ -106,7 +106,7 @@
     <string name="tune_high">深い</string>
     <string name="tune_sent">送信する内容</string>
     <string name="tune_words">覚えた単語</string>
-    <string name="tune_also">ほかに送るもの：ここで変えられる設定、直近 7 日間の削除率と第 1 候補の率、よく押し間違えるキーと中心からずれるキー、辞書の名前。書いた文章やクリップボードは送りません。</string>
+    <string name="tune_also">ほかに送るもの：ここで変えられる設定、直近 7 日間の削除率と第 1 候補の率、よく押し間違えるキーと中心からずれるキー、あいまい音を混同した回数、辞書の名前。書いた文章やクリップボードは送りません。</string>
     <string name="tune_start">始める</string>
     <string name="tune_running">実行中…</string>
     <string name="tune_asking">質問があります</string>
@@ -132,17 +132,17 @@
     <string name="tune_nothing">変更したほうがよい点は見つかりませんでした。</string>
     <string name="tune_long">やり取りが長くなりすぎ、提案に至りませんでした。</string>
     <string name="tune_cut">回答が長すぎて途中で切れました。要望を絞ってください。</string>
-    <string name="tune_no_tools">%1$s はツールに対応していないため使えません。別のモデルを選んでください。</string>
+    <string name="tune_no_tools">%1$s はツールに対応していないため使えません。別のモデルを選んでください。\nプロバイダーの応答：%2$s</string>
     <string name="tune_add">%1$sを追加</string>
     <string name="tune_boost">%1$sを上位に</string>
-    <string name="tune_chat_plan_ready">提案をまとめました。下から 1 件ずつ確認してください。</string>
-    <string name="tune_chat_intro">こんにちは、文乃です！打ち間違えた単語の整理、よく書く分野の単語を上位に出すこと、押し間違いに合わせた補正の調整ができます。変更は 1 件ずつ確認できます。</string>
+    <string name="tune_chat_plan_ready">提案ができました。</string>
+    <string name="tune_chat_intro">こんにちは、文乃です！よく書く分野の言葉を上位にしたり、足りない言葉を足したり、押し間違いや混同しやすい音に合わせてキーボードを調整します。変更はあなたが決めてからです。</string>
     <string name="tune_chat_tip_new">使い始めたばかりでデータが少ないので、総合点検は数日後のほうが正確です。分野の単語は今すぐ調整できます。</string>
     <string name="tune_chat_ask_mode">どこから始めますか？下の入力欄から直接伝えることもできます。</string>
-    <string name="tune_chat_sent">開始すると、上の「覚えた単語」、押し間違いの統計、ここで変えられる設定を %1$s に送ります。書いた文章やクリップボードは送りません。</string>
+    <string name="tune_chat_sent">開始すると、上の「覚えた単語」、押し間違いとあいまい音の統計、ここで変えられる設定を %1$s に送ります。書いた文章やクリップボードは送りません。</string>
     <string name="tune_chat_stopped">停止しました。</string>
     <string name="tune_mode_checkup">定番コース（総合点検）</string>
-    <string name="tune_mode_checkup_sub">打ち間違えた単語の整理、押し間違いの対策、よく使う単語の追加</string>
+    <string name="tune_mode_checkup_sub">押し間違いを減らし、あいまい音を整え、よく書く分野の言葉を補う</string>
     <string name="tune_mode_talk">文乃に質問してもらう</string>
     <string name="tune_mode_talk_sub">いくつかの質問に答えると、合わせた提案を作ります</string>
     <string name="tune_mode_field">分野の単語を上位に</string>
@@ -157,11 +157,26 @@
     <string name="tune_chat_send">送信</string>
     <string name="tune_chat_new">新しい会話</string>
     <string name="tune_chat_history">履歴</string>
-    <string name="tune_chat_plan_summary">%1$d 件の変更を 1 件ずつ確認</string>
     <string name="tune_chat_plan_applied">適用済み（取り消せます）</string>
     <string name="tune_chat_plan_rejected">却下済み</string>
     <string name="tune_chat_multi_hint">複数選択できます（下の入力欄で補足も可）</string>
     <string name="tune_chat_no_provider">まだモデルにつながっていません。先に翻訳のページでプロバイダーを追加してください。</string>
+    <string name="tune_none_on">すべてオフになっています</string>
+    <string name="tune_part_slips">押し間違いを減らす</string>
+    <string name="tune_part_sounds_on">よく混同するあいまい音をオン</string>
+    <string name="tune_part_sounds_off">使っていないあいまい音をオフ</string>
+    <string name="tune_part_field">%1$s：%2$sを上位に・追加</string>
+    <string name="tune_why_slip">%1$d 回押し間違い</string>
+    <string name="tune_why_sound">%1$d 回入力して %2$d 回混同</string>
+    <string name="tune_look_slips">押し間違い</string>
+    <string name="tune_look_sounds">あいまい音</string>
+    <string name="tune_look_fields">よく書く分野</string>
+    <string name="tune_and">、</string>
+    <string name="tune_early">%1$sはまだ判断できません。あと約 %2$d 文字入力してから、もう一度お試しください。</string>
+    <string name="tune_step_check">押し間違いとあいまい音を確認</string>
+    <string name="tune_check_title">いつもの点検</string>
+    <string name="tune_check_found">確認できました。ここを直せます：</string>
+    <string name="tune_check_fine">直すところは見つかりませんでした。</string>
     <string name="tune_forget">%1$sを忘れる</string>
     <string name="tune_never">%1$sを二度と出さない</string>
     <string name="tune_change">%1$s → %2$s</string>
@@ -289,6 +304,8 @@
     <string name="touch_none">まだ記録がありません。しばらく入力してから確認してください。</string>
     <string name="touch_slips">よく押し間違えるキー</string>
     <string name="touch_slip">%2$s のつもりで %1$s</string>
+    <string name="touch_sounds">混同した音</string>
+    <string name="touch_of">%2$d 回中 %1$d 回</string>
     <string name="touch_times">%1$d 回</string>
     <string name="habit_week">過去 7 日間</string>
     <string name="habit_back">バックスペース率</string>
@@ -396,7 +413,7 @@
 
     <!-- Dictionaries -->
     <string name="books_background">この画面を離れても続きます</string>
-    <string name="books_formats">対応形式：\n· 搜狗 .scel、QQ .qcel .qpyd、百度 .bdict .bcd、各社が書き出したテキスト\n· Rime の辞書 .dict.yaml とユーザー辞書 .userdb.txt\n· Gboard の単語リスト .zip、Apple のユーザ辞書 .plist\n· Google 日本語入力、Microsoft IME、ATOK、SKK の辞書\n· Microsoft Pinyin .dat、カスタム語句、1 行 1 語のテキスト\nピンインのない単語には自動で付けます。</string>
+    <string name="books_formats">対応形式：\n· 搜狗 .scel、QQ .qcel .qpyd、百度 .bdict .bcd、各社が書き出したテキスト\n· Rime の辞書 .dict.yaml とユーザー辞書 .userdb.txt\n· Gboard の単語リスト .zip、Apple のユーザ辞書 .plist\n· Google 日本語入力、Microsoft IME、ATOK、SKK の辞書\n· Microsoft Pinyin .dat、カスタム語句、1 行 1 語のテキスト\n· 中国語入力から日本語を出す単語リスト（書き方は GitHub の説明を参照）\nピンインのない単語には自動で付けます。</string>
     <string name="books_mine">読み込み済み</string>
     <plurals name="n_words"><item quantity="other">%1$d 語</item></plurals>
     <string name="books_delete_msg">すでに使った単語は個人の単語に残ります。</string>
@@ -430,6 +447,7 @@
     <string name="book_qcel">QQ ピンインの分類辞書</string>
     <string name="book_ms_phrases">Microsoft カスタム語句</string>
     <string name="book_ms_learned">Microsoft Pinyin の学習辞書</string>
+    <string name="book_japan">中国語入力用の日本語表記</string>
     <string name="book_named">辞書</string>
     <string name="books_importing">読み込んでいます…</string>
     <string name="books_deleting">削除しています…</string>

@@ -74,6 +74,12 @@ pub extern "system" fn Java_dev_typemore_ime_engine_Native_traced<'a>(env: JNIEn
     let (v, m) = unsafe { host(h) }.run(Default::default(), |s| std::mem::take(&mut s.traced)); let none = JFloatArray::default(); if v.is_empty() { return none; } let v: Vec<f32> = m.into_iter().chain(v.into_iter().flat_map(|(l, x, y)| [l as f32, x, y])).collect();
     match env.new_float_array(v.len() as i32) { Ok(a) if env.set_float_array_region(&a, 0, &v).is_ok() => a, _ => none }
 }
+/// How often each pair of `sounds` mattered in what was chosen since the last call, how often the wrong one was typed first, and how many syllables there were. Null if there is nothing.
+#[no_mangle]
+pub extern "system" fn Java_dev_typemore_ime_engine_Native_sounds<'a>(env: JNIEnv<'a>, _: JClass, h: jlong) -> JIntArray<'a> {
+    let mut v = [0i32; 2 * typemore_core::sounds::PAIRS + 1]; let n = v.len() - 1; for c in unsafe { host(h) }.run(vec![], |s| s.chinese().map(|z| std::mem::take(&mut z.sounds.counts)).collect()) { for (a, b) in v.iter_mut().zip(c.seen.into_iter().chain(c.mixed).chain([c.syllables])) { *a += b as i32; } }
+    let none = JIntArray::default(); if v[n] == 0 { return none; } match env.new_int_array(v.len() as i32) { Ok(a) if env.set_int_array_region(&a, 0, &v).is_ok() => a, _ => none }
+}
 /// 0 backspace, 1 select, 2 raw commit, 3 reset, 4 other text went in, 5 forget, 6 kana modifier, 7 clear learned, 8 save now, 9 this one of the syllables on offer is meant, 10 stroke ended, 11 rest, 12 word lists were imported or deleted, 13 list what the syllables may be: 1 on, 0 off, 14 characters deleted by hand, 15 save in the background, 16 type at this syllable, 17 of the candidate in the upper bits keep as many pieces as the lower eight say
 #[no_mangle]
 pub extern "system" fn Java_dev_typemore_ime_engine_Native_op(_: JNIEnv, _: JClass, h: jlong, op: jint, a: jint) -> jboolean {
@@ -111,7 +117,7 @@ pub extern "system" fn Java_dev_typemore_ime_engine_Native_destroy(_: JNIEnv, _:
 // Word lists: these touch only files and may run on any thread.
 
 fn known(dicts: &str) -> book::Known { let p: Vec<&Path> = dicts.split('\n').map(Path::new).collect(); p.try_into().map_or_else(|_| book::Known::default(), book::Known::at) }
-fn fields(r: &book::Report) -> String { format!("{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}", r.id, r.format, r.title, r.zh, r.ja, r.raw, r.known, r.learned, r.bad, r.cut as u8) }
+fn fields(r: &book::Report) -> String { format!("{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}", r.id, r.format, r.title, r.zh, r.ja, r.raw, r.known, r.learned, r.bad, r.cut as u8, r.jp) }
 /// `dicts`: paths of zh, moe, ja, en and hant, one a line. Returns the fields of a report, or `!` and why not.
 #[no_mangle]
 pub extern "system" fn Java_dev_typemore_ime_engine_Native_importBook<'a>(mut env: JNIEnv<'a>, _: JClass, dir: JString, dicts: JString, file: JString, name: JString) -> JString<'a> {
@@ -148,7 +154,14 @@ pub extern "system" fn Java_dev_typemore_ime_engine_Native_checkWords<'a>(mut en
     let checked = guarded(|| book::check(&known(&dicts), &v)).unwrap_or_else(|| vec![None; v.len()]);
     env.new_string(checked.iter().map(|e| e.as_ref().map_or(String::new(), |e| format!("{}\t{}\t{}\t0", e.kind.tag(), e.key, e.text))).collect::<Vec<_>>().join("\n")).unwrap_or_default()
 }
-/// `words` as they come from `checkWords` and `learned`. Returns the id of the book, or nothing.
+/// The same for something Japanese that Chinese names or Latin letters lead to: how it is written, those names, those letters, one a line, with `|` in between.
+#[no_mangle]
+pub extern "system" fn Java_dev_typemore_ime_engine_Native_checkNames<'a>(mut env: JNIEnv<'a>, _: JClass, dicts: JString, rows: JString) -> JString<'a> {
+    let mut get = |s: &JString| env.get_string(s).map(String::from).unwrap_or_default(); let (dicts, rows) = (get(&dicts), get(&rows)); let v: Vec<[&str; 3]> = rows.lines().map(|l| { let mut f = l.split('\t'); [(); 3].map(|_| f.next().unwrap_or("")) }).collect();
+    let checked = guarded(|| book::check_names(&known(&dicts), &v)).unwrap_or_else(|| vec![None; v.len()]);
+    env.new_string(checked.iter().map(|e| e.as_ref().map_or(String::new(), |e| format!("{}\t{}\t{}\t0", e.kind.tag(), e.key, e.text))).collect::<Vec<_>>().join("\n")).unwrap_or_default()
+}
+/// `words` as they come from `checkWords`, `checkNames` and `learned`. Returns the id of the book, or nothing.
 #[no_mangle]
 pub extern "system" fn Java_dev_typemore_ime_engine_Native_makeBook<'a>(mut env: JNIEnv<'a>, _: JClass, dir: JString, dicts: JString, format: JString, title: JString, words: JString) -> JString<'a> {
     let mut get = |s: &JString| env.get_string(s).map(String::from).unwrap_or_default(); let (dir, dicts, format, title, words) = (get(&dir), get(&dicts), get(&format), get(&title), get(&words));
